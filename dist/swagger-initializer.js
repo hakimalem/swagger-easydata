@@ -3,7 +3,7 @@ window.onload = function() {
 
   // the following lines will be replaced by docker/configurator, when it runs in a docker-container
   window.ui = SwaggerUIBundle({
-    url: "../dev-helpers/examples/easydata-csw.yaml",
+    url: "/easydata-csw.yaml",
     dom_id: '#swagger-ui',
     deepLinking: true,
     presets: [
