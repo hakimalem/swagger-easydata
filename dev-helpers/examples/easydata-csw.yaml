@@ -1,0 +1,165 @@
+openapi: "3.0.1"
+info:
+  title: "EASYDATA CSW API"
+  version: "0.1.0"
+servers:
+  - url: "https://www.easydata.earth"
+paths:
+  /api/csw:
+    get:
+      summary: "CSW endpoint proxy (supports GetCapabilities, GetRecordById, GetRecords and CQL/FILTER constraints)"
+      description: "Generic CSW proxy used by EASYDATA. The operation is selected by the 'request' query parameter (e.g. GetCapabilities, GetRecordById or GetRecords). Returns CSW XML responses."
+      parameters:
+        - name: service
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "CSW"
+          description: "Service name (usually 'CSW')."
+          example: "CSW"
+        - name: version
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "CSW version (e.g. 2.0.2)."
+          example: "2.0.2"
+        - name: request
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: ["GetCapabilities", "GetRecordById", "GetRecords"]
+          description: "CSW request type."
+          example: "GetCapabilities"
+        - name: acceptVersions
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Accepted CSW versions (comma-separated, used for GetCapabilities)."
+          example: "2.0.2"
+        - name: sections
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Sections to include in GetCapabilities response (comma-separated: ServiceIdentification, ServiceProvider, OperationsMetadata, Filter_Capabilities)."
+          example: "ServiceIdentification,ServiceProvider,OperationsMetadata"
+        - name: id
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Record identifier (used for GetRecordById)."
+          example: "90ffebbe-94c3-4356-a073-78ec9e014b1d"
+        - name: resultType
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "results"
+          description: "Result type (e.g. 'results')."
+          example: "results"
+        - name: outputSchema
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Output schema URI (e.g. ISO19115-3 or gmd)."
+          example: "http://standards.iso.org/iso/19115/-3/mdb/2.0"
+        - name: ElementSetName
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["brief","summary","full"]
+          description: "Element set name (CSW elementSetName)."
+          example: "full"
+        - name: NAMESPACE
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Namespace parameter (some clients use 'NAMESPACE' or 'namespace')."
+          example: "xmlns(mdb=http://standards.iso.org/iso/19115/-3/mdb/2.0)"
+        - name: typeNames
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Type names (e.g. mdb:MD_Metadata or gmd:MD_Metadata)."
+          example: "mdb:MD_Metadata"
+        - name: CONSTRAINTLANGUAGE
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["FILTER","CQL_TEXT"]
+          description: "Constraint language: FILTER (XML OGC Filter) or CQL_TEXT."
+          example: "FILTER"
+        - name: constraint
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Constraint payload: OGC Filter XML or CQL expression (URL-encoded)."
+          example: "<ogc:Filter>...</ogc:Filter>"
+        - name: constraint_language_version
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Constraint language version (when using CQL_TEXT)."
+          example: "1.1.0"
+        - name: startPosition
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: "Pagination start position."
+          example: 1
+        - name: maxRecords
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+          description: "Max records to return."
+          example: 10
+      responses:
+        '200':
+          description: "CSW XML response"
+          content:
+            application/xml:
+              schema:
+                type: string
+                format: xml
+              examples:
+                getCapabilities:
+                  summary: "GetCapabilities example"
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><csw:Capabilities>...</csw:Capabilities>
+                getRecordById:
+                  summary: "GetRecordById example"
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><csw:Record>...</csw:Record>
+                getRecords:
+                  summary: "GetRecords example"
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><csw:GetRecordsResponse>...</csw:GetRecordsResponse>
+        '400':
+          description: "Bad request (missing/invalid params)"
+        '500':
+          description: "Backend error / Geonetwork error"
+
+      x-examples:
+        urls:
+          - "https://www.easydata.earth/api/csw?service=CSW&version=2.0.2&request=GetCapabilities"
+          - "https://www.easydata.earth/api/csw?service=CSW&request=GetCapabilities&acceptVersions=2.0.2&sections=ServiceIdentification,ServiceProvider"
+          - "https://www.easydata.earth/api/csw?service=CSW&version=2.0.2&request=GetRecordById&id=90ffebbe-94c3-4356-a073-78ec9e014b1d&resultType=results&outputSchema=http://standards.iso.org/iso/19115/-3/mdb/2.0&ElementSetName=full"
+          - "https://www.easydata.earth/api/csw?service=CSW&version=2.0.2&request=GetRecords&resultType=results&outputSchema=http://standards.iso.org/iso/19115/-3/mdb/2.0&NAMESPACE=xmlns(mdb=http://standards.iso.org/iso/19115/-3/mdb/2.0)&typeNames=mdb:MD_Metadata&CONSTRAINTLANGUAGE=FILTER&elementSetName=full&startPosition=1&maxRecords=10"
+          - "https://www.easydata.earth/api/csw?REQUEST=GetRecords&SERVICE=CSW&VERSION=2.0.2&namespace=xmlns(csw=http%3A%2F%2Fwww.opengis.net%2Fcat%2Fcsw%2F2.0.2)&OUTPUTSCHEMA=http://www.isotc211.org/2005/gmd&constraintLanguage=CQL_TEXT&constraint_language_version=1.1.0&constraint=csw:AnyText LIKE 'Avion'&typeNames=csw:Record&RESULTTYPE=results"
