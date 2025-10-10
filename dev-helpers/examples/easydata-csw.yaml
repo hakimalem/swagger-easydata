@@ -32,7 +32,7 @@ paths:
             type: string
             enum: ["GetCapabilities", "GetRecordById", "GetRecords"]
           description: "CSW request type."
-          example: "GetCapabilities"
+          example: "GetRecordById"
         - name: acceptVersions
           in: query
           required: false
@@ -53,7 +53,7 @@ paths:
           schema:
             type: string
           description: "Record identifier (used for GetRecordById)."
-          example: "90ffebbe-94c3-4356-a073-78ec9e014b1d"
+          example: "688c6c06-d553-4000-b80c-f95eb92a3b4b"
         - name: resultType
           in: query
           required: false
